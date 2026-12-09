@@ -1,7 +1,7 @@
 import telebot, sqlite3, re, random, os, threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-BOT_TOKEN = os.environ.get("BOT_TOKEN", "توکن_رو_اینجا_بذار")
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "9140347598:AAEaF_Jn5LKsi2m6fHI_oYINv3zKkk0mMDs")
 bot = telebot.TeleBot(BOT_TOKEN)
 
 conn = sqlite3.connect('bot_data.db', check_same_thread=False)
@@ -10,7 +10,7 @@ cursor.execute('CREATE TABLE IF NOT EXISTS learned (question TEXT PRIMARY KEY, a
 conn.commit()
 
 BAD_WORDS = "کیر","حرومزاده","کونی","گاله","مادرجنده","کصکش","حروم لقمه","کصکش","خارکصه ","بی‌ناموس","مادر قهوه" ]
-ROASTS = ["ننه خرابته  😂", "مادرجنده ", "ننت جنده است دیگه دست خودت نیست که ", "عیبی نداره جاش کمکت میکنم پدرت رو پیدا کنی ", "احمق کون","از پدرت تشکر کن بگو از زنش خیلی راضی هستن همه ", "پق پق اوه اوه میدونی صدا چیه خواهرته مشتری ها خواهرت باهم رسیدن "]
+ROASTS = ["ننه خرابته😂", "مادرجنده ", "ننت جنده است دیگه دست خودت نیست که ", "عیبی نداره جاش کمکت میکنم پدرت رو پیدا کنی ", "احمق کون","از پدرت تشکر کن بگو از زنش خیلی راضی هستن همه ", "پق پق اوه اوه میدونی صدا چیه خواهرته مشتری ها خواهرت باهم رسیدن "]
 
 def is_ad(t):
     return any(re.search(p, t or '', re.I) for p in [r'https?://', r't\.me/', r'@\w+', r'joinchat'])
