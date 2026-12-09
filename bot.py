@@ -1,7 +1,7 @@
 import telebot, sqlite3, re, random, os, threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-BOT_TOKEN = os.environ.get("BOT_TOKEN", "9140347598:AAEaF_Jn5LKsi2m6fHI_oYINv3zKkk0mMDs")
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "توکن_رو_اینجا_بذار")
 bot = telebot.TeleBot(BOT_TOKEN)
 
 conn = sqlite3.connect('bot_data.db', check_same_thread=False)
@@ -9,14 +9,13 @@ cursor = conn.cursor()
 cursor.execute('CREATE TABLE IF NOT EXISTS learned (question TEXT PRIMARY KEY, answer TEXT)')
 conn.commit()
 
-BAD_WORDS = ["مادرقوه""کونی""کیر""کصکش""زن جنده""خارکصه""حرومزاده""مادرجنده""بیناموس "]
-ROASTS = ["ننت جنده است دیگه دست من که نی  {name} ""وایسا کارم با این خواهر جنده ات تموم بشه بعد باهم حرف میزنیم  {name} ""دوست ندارم چیزی بهت بگم جاش کمکت میکنم بابات رو پیدا کنی  {name} "  من نمیفهمم اینه حرومزاده چی میگه شما میفهمید {name} "  "ای کاش بابات اون شب میخوابید""میدونی فرق تو و دارابی چیه ؟ اون ننش 24 ساعت کار میکنه تو ننت 12 ساعت "]
-
+BAD_WORDS = "کیر","حرومزاده","کونی","گاله","مادرجنده","کصکش","حروم لقمه","کصکش","خارکصه ", " "بی‌ناموس"," مادر قهوه" ]
+ROASTS = ["ننه خرابته  😂", "مادرجنده ", "ننت جنده است دیگه دست خودت نیست که ", "عیبی نداره جاش کمکت میکنم پدرت رو پیدا کنی ", "احمق کون","از پدرت تشکر کن بگو از زنش خیلی راضی هستن همه ", "پق پق اوه اوه میدونی صدا چیه خواهرته مشتری ها خواهرت باهم رسیدن "]
 
 def is_ad(t):
-    return any(re.search(p, t or '', re.I) for p in [r'https?://',r't\.me/',r'@\w+',r'joinchat'])
+    return any(re.search(p, t or '', re.I) for p in [r'https?://', r't\.me/', r'@\w+', r'joinchat'])
 
-@bot.message_handler(func=lambda m: m.chat.type in ['group','supergroup'], content_types=['text'])
+@bot.message_handler(func=lambda m: m.chat.type in ['group', 'supergroup'], content_types=['text'])
 def handle(message):
     text = message.text.strip()
     chat_id = message.chat.id
@@ -32,8 +31,8 @@ def handle(message):
     if text.startswith('/learn'):
         parts = text.replace('/learn','').strip().split('=>')
         if len(parts)==2:
-            q,a = parts[0].strip(), parts[1].strip()
-            cursor.execute("INSERT OR REPLACE INTO learned VALUES (?,?)",(q,a))
+            q, a = parts[0].strip(), parts[1].strip()
+            cursor.execute("INSERT OR REPLACE INTO learned VALUES (?,?)", (q, a))
             conn.commit()
             bot.reply_to(message, f"✅ یاد گرفتم: «{q}» → «{a}»")
         else:
@@ -49,32 +48,29 @@ def handle(message):
         bot.reply_to(message, random.choice(ROASTS).format(name=name))
         return
 
-    cursor.execute("SELECT answer FROM learned WHERE question=?",(text,))
+    cursor.execute("SELECT answer FROM learned WHERE question=?", (text,))
     r = cursor.fetchone()
     if r:
         bot.reply_to(message, r[0])
         return
 
     cursor.execute("SELECT question,answer FROM learned")
-    for q,a in cursor.fetchall():
+    for q, a in cursor.fetchall():
         if q in text or text in q:
             bot.reply_to(message, a)
             return
 
 @bot.message_handler(commands=['help'])
 def help_cmd(message):
-    bot.reply_to(message, "📖 /learn سوال => جواب\n/forget سوال\nبه ممد بگو سلام\فحش بدی دهنت گاییدس  😏")
+    bot.reply_to(message, "📖 /learn سوال => جواب\n/forget سوال\nبه ممد بگو سلام\nفحش بدی دهنت گاییده است 😏")
 
 @bot.message_handler(commands=['forget'])
 def forget(message):
     t = message.text.replace('/forget','').strip()
-    cursor.execute("DELETE FROM learned WHERE question=?",(t,))
+    cursor.execute("DELETE FROM learned WHERE question=?", (t,))
     conn.commit()
-    bot.reply_to(message, f"🗑 حذف شد: {t}")
+    bot.reply_to(message, f"🗑️ حذف شد: {t}")
 
-print("ربات روشن شد...")
-bot.infinity_polling()
-# --- وب سرور فیک برای Render ---
 class DummyHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         self.send_response(200)
@@ -90,4 +86,3 @@ if name == "main":
     threading.Thread(target=run_web, daemon=True).start()
     print("Bot is starting...")
     bot.infinity_polling()
-    
