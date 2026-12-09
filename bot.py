@@ -1,6 +1,7 @@
-import telebot, sqlite3, re, random, os
+import telebot, sqlite3, re, random, os, threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
 
-BOT_TOKEN = "9140347598:AAEaF_Jn5LKsi2m6fHI_oYINv3zKkk0mMDs"
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "9140347598:AAEaF_Jn5LKsi2m6fHI_oYINv3zKkk0mMDs")
 bot = telebot.TeleBot(BOT_TOKEN)
 
 conn = sqlite3.connect('bot_data.db', check_same_thread=False)
@@ -8,9 +9,9 @@ cursor = conn.cursor()
 cursor.execute('CREATE TABLE IF NOT EXISTS learned (question TEXT PRIMARY KEY, answer TEXT)')
 conn.commit()
 
-BAD_WORDS = 
-[,"مادرقهوه","کونی","کیر","کصکش","زن جنده","خارکصه","حرومزاده","مادرجنده","بیناموس ",]
+BAD_WORDS = [,"مادرقوه","کونی","کیر","کصکش","زن جنده","خارکصه","حرومزاده","مادرجنده","بیناموس ",]
 ROASTS = ["ننت جنده است دیگه دست من که نی  {name} ","وایسا کارم با این خواهر جنده ات تموم بشه بعد باهم حرف میزنیم  {name} ","دوست ندارم چیزی بهت بگم جاش کمکت میکنم بابات رو پیدا کنی  {name} ",  من نمیفهمم اینه حرومزاده چی میگه شما میفهمید {name} "  "ای کاش بابات اون شب میخوابید","میدونی فرق تو و دارابی چیه ؟ اون ننش 24 ساعت کار میکنه تو ننت 12 ساعت "]
+
 
 def is_ad(t):
     return any(re.search(p, t or '', re.I) for p in [r'https?://',r't\.me/',r'@\w+',r'joinchat'])
@@ -62,7 +63,7 @@ def handle(message):
 
 @bot.message_handler(commands=['help'])
 def help_cmd(message):
-    bot.reply_to(message, "📖 /learn سوال => جواب\n/forget سوال\nبه ممد بگو سلام\nفحش بدی دهنت گاییده است  ")
+    bot.reply_to(message, "📖 /learn سوال => جواب\n/forget سوال\nبه ممد بگو سلام\فحش بدی دهنت گاییدس  😏")
 
 @bot.message_handler(commands=['forget'])
 def forget(message):
@@ -73,3 +74,19 @@ def forget(message):
 
 print("ربات روشن شد...")
 bot.infinity_polling()
+# --- وب سرور فیک برای Render ---
+class DummyHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"Bot is Running!")
+
+def run_web():
+    port = int(os.environ.get("PORT", 8080))
+    server = HTTPServer(("0.0.0.0", port), DummyHandler)
+    server.serve_forever()
+
+if name == "main":
+    threading.Thread(target=run_web, daemon=True).start()
+    print("Bot is starting...")
+    bot.infinity_polling()
