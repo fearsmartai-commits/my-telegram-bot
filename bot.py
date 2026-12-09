@@ -82,7 +82,7 @@ def run_web():
     server = HTTPServer(("0.0.0.0", port), DummyHandler)
     server.serve_forever()
 
-if name == "main":
+if __name__ == "__main__":
     threading.Thread(target=run_web, daemon=True).start()
     print("Bot is starting...")
     bot.infinity_polling()
