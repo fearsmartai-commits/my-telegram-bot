@@ -90,3 +90,4 @@ if name == "main":
     threading.Thread(target=run_web, daemon=True).start()
     print("Bot is starting...")
     bot.infinity_polling()
+    
